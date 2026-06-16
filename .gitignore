@@ -4,31 +4,20 @@
 # belong in git's global ignore instead:
 # `$XDG_CONFIG_HOME/git/ignore` or `~/.config/git/ignore`
 
-# Ignore bundler config.
+# Bundler
 /.bundle
 
-# Ignore all environment files.
+# Environment files
 /.env*
 
-# Ignore all logfiles and tempfiles.
-/log/*
-/tmp/*
-!/log/.keep
-!/tmp/.keep
+# Runtime — logs, temp files and uploaded storage
+/log/
+/tmp/
+/storage/
 
-# Ignore pidfiles, but keep the directory.
-/tmp/pids/*
-!/tmp/pids/
-!/tmp/pids/.keep
-
-# Ignore storage (uploaded files in development and any SQLite databases).
-/storage/*
-!/storage/.keep
-/tmp/storage/*
-!/tmp/storage/
-!/tmp/storage/.keep
-
+# Compiled assets
 /public/assets
 
-# Ignore master key for decrypting credentials and more.
+# Credentials and secrets
 /config/master.key
+/.kamal/secrets
