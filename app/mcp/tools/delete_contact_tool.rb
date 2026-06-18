@@ -1,4 +1,4 @@
-class DeleteContactTool < MCP::Tool
+class DeleteContactTool < BaseContactTool
   tool_name "delete_contact"
   description "Delete a contact from the address book by ID."
 

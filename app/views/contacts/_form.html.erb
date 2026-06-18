@@ -1,32 +1,107 @@
 <%= form_with(model: contact) do |form| %>
   <% if contact.errors.any? %>
-    <div style="color: red">
-      <h2><%= pluralize(contact.errors.count, "error") %> prohibited this contact from being saved:</h2>
-
-      <ul>
-        <% contact.errors.each do |error| %>
-          <li><%= error.full_message %></li>
-        <% end %>
-      </ul>
+    <div style="color:red; margin-bottom:12px;">
+      <strong><%= pluralize(contact.errors.count, "error") %> prohibited this contact from being saved:</strong>
+      <ul><% contact.errors.each do |e| %><li><%= e.full_message %></li><% end %></ul>
     </div>
   <% end %>
 
-  <div>
-    <%= form.label :name, style: "display: block" %>
-    <%= form.text_field :name %>
-  </div>
+  <fieldset style="border:1px solid #dadce0; border-radius:8px; padding:16px; margin-bottom:16px;">
+    <legend style="font-weight:600; padding:0 8px;">Dados pessoais</legend>
+
+    <div style="margin-bottom:12px;">
+      <%= form.label :name, "Nome completo", style: "display:block; font-weight:500; margin-bottom:4px;" %>
+      <%= form.text_field :name, style: "width:100%; padding:8px; border:1px solid #dadce0; border-radius:4px; box-sizing:border-box;" %>
+    </div>
+
+    <div style="margin-bottom:12px;">
+      <%= form.label :phone, "Telefone", style: "display:block; font-weight:500; margin-bottom:4px;" %>
+      <%= form.text_field :phone, style: "width:100%; padding:8px; border:1px solid #dadce0; border-radius:4px; box-sizing:border-box;" %>
+    </div>
+
+    <div>
+      <%= form.label :birthday, "Data de nascimento", style: "display:block; font-weight:500; margin-bottom:4px;" %>
+      <%= form.date_field :birthday, style: "padding:8px; border:1px solid #dadce0; border-radius:4px;" %>
+    </div>
+  </fieldset>
+
+  <fieldset style="border:1px solid #dadce0; border-radius:8px; padding:16px; margin-bottom:16px;">
+    <legend style="font-weight:600; padding:0 8px;">Endereço</legend>
+
+    <div style="display:flex; gap:8px; margin-bottom:12px; align-items:flex-end;">
+      <div style="flex:1;">
+        <%= form.label :zipcode, "CEP", style: "display:block; font-weight:500; margin-bottom:4px;" %>
+        <%= form.text_field :zipcode, placeholder: "00000-000",
+              style: "width:100%; padding:8px; border:1px solid #dadce0; border-radius:4px; box-sizing:border-box;",
+              id: "contact_zipcode" %>
+      </div>
+      <button type="button" onclick="lookupCep()"
+              style="padding:9px 16px; background:#1a73e8; color:white; border:none; border-radius:4px; cursor:pointer; white-space:nowrap;">
+        Buscar CEP
+      </button>
+    </div>
+
+    <div style="display:grid; grid-template-columns:1fr 100px; gap:8px; margin-bottom:12px;">
+      <div>
+        <%= form.label :street, "Logradouro", style: "display:block; font-weight:500; margin-bottom:4px;" %>
+        <%= form.text_field :street, id: "contact_street",
+              style: "width:100%; padding:8px; border:1px solid #dadce0; border-radius:4px; box-sizing:border-box;" %>
+      </div>
+      <div>
+        <%= form.label :street_number, "Número", style: "display:block; font-weight:500; margin-bottom:4px;" %>
+        <%= form.text_field :street_number,
+              style: "width:100%; padding:8px; border:1px solid #dadce0; border-radius:4px; box-sizing:border-box;" %>
+      </div>
+    </div>
+
+    <div style="margin-bottom:12px;">
+      <%= form.label :complement, "Complemento", style: "display:block; font-weight:500; margin-bottom:4px;" %>
+      <%= form.text_field :complement, id: "contact_complement", placeholder: "Apto, sala, etc.",
+            style: "width:100%; padding:8px; border:1px solid #dadce0; border-radius:4px; box-sizing:border-box;" %>
+    </div>
+
+    <div style="display:grid; grid-template-columns:1fr 1fr 70px; gap:8px;">
+      <div>
+        <%= form.label :neighborhood, "Bairro", style: "display:block; font-weight:500; margin-bottom:4px;" %>
+        <%= form.text_field :neighborhood, id: "contact_neighborhood",
+              style: "width:100%; padding:8px; border:1px solid #dadce0; border-radius:4px; box-sizing:border-box;" %>
+      </div>
+      <div>
+        <%= form.label :city, "Cidade", style: "display:block; font-weight:500; margin-bottom:4px;" %>
+        <%= form.text_field :city, id: "contact_city",
+              style: "width:100%; padding:8px; border:1px solid #dadce0; border-radius:4px; box-sizing:border-box;" %>
+      </div>
+      <div>
+        <%= form.label :state, "UF", style: "display:block; font-weight:500; margin-bottom:4px;" %>
+        <%= form.text_field :state, id: "contact_state", maxlength: 2, placeholder: "SP",
+              style: "width:100%; padding:8px; border:1px solid #dadce0; border-radius:4px; box-sizing:border-box;" %>
+      </div>
+    </div>
+  </fieldset>
 
   <div>
-    <%= form.label :phone, style: "display: block" %>
-    <%= form.text_field :phone %>
-  </div>
-
-  <div>
-    <%= form.label :birthday, style: "display: block" %>
-    <%= form.date_field :birthday %>
-  </div>
-
-  <div>
-    <%= form.submit %>
+    <%= form.submit style: "padding:10px 24px; background:#1a73e8; color:white; border:none; border-radius:4px; cursor:pointer; font-size:1rem;" %>
   </div>
 <% end %>
+
+<script>
+  async function lookupCep() {
+    const cep = document.getElementById('contact_zipcode').value.replace(/\D/g, '');
+    if (cep.length !== 8) { alert('CEP inválido. Digite 8 números.'); return; }
+
+    try {
+      const res  = await fetch(`https://viacep.com.br/ws/${cep}/json/`);
+      const data = await res.json();
+
+      if (data.erro) { alert('CEP não encontrado.'); return; }
+
+      document.getElementById('contact_street').value       = data.logradouro  || '';
+      document.getElementById('contact_complement').value   = data.complemento || '';
+      document.getElementById('contact_neighborhood').value = data.bairro       || '';
+      document.getElementById('contact_city').value         = data.localidade   || '';
+      document.getElementById('contact_state').value        = data.uf           || '';
+    } catch {
+      alert('Erro ao consultar ViaCEP. Verifique sua conexão.');
+    }
+  }
+</script>

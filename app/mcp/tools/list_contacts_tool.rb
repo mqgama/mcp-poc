@@ -1,11 +1,9 @@
-class ListContactsTool < MCP::Tool
+class ListContactsTool < BaseContactTool
   tool_name "list_contacts"
-  description "List all contacts in the address book. Returns id, name, phone and birthday for each contact."
+  description "List all contacts in the address book, including address details when available."
 
   def self.call(server_context: nil)
-    contacts = Contact.order(:name).map do |c|
-      { id: c.id, name: c.name, phone: c.phone, birthday: c.birthday&.strftime("%Y-%m-%d") }
-    end
+    contacts = Contact.order(:name).map { |c| serialize_contact(c) }
     MCP::Tool::Response.new([{ type: "text", text: contacts.to_json }])
   end
 end

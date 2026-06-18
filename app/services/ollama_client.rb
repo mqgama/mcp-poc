@@ -3,7 +3,7 @@ require "net/http"
 class OllamaClient
   URL          = URI("http://localhost:11434/api/chat").freeze
   DEFAULT_MODEL = "qwen2.5:3b"
-  READ_TIMEOUT  = 120
+  READ_TIMEOUT  = 300
 
   def initialize(model: DEFAULT_MODEL)
     @model = model

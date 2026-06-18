@@ -1,18 +1,20 @@
-class SearchContactsTool < MCP::Tool
+class SearchContactsTool < BaseContactTool
   tool_name "search_contacts"
-  description "Search contacts by name or phone number. Returns matching contacts."
+  description "Search contacts by name, phone, city or neighborhood. Returns matching contacts with full details."
 
   input_schema(
     properties: {
-      query: { type: "string", description: "Search term to match against name or phone" }
+      query: { type: "string", description: "Search term to match against name, phone, city or neighborhood" }
     },
     required: ["query"]
   )
 
   def self.call(query:, server_context: nil)
-    contacts = Contact.where("name ILIKE :q OR phone ILIKE :q", q: "%#{query}%")
-                      .order(:name)
-                      .map { |c| { id: c.id, name: c.name, phone: c.phone, birthday: c.birthday&.strftime("%Y-%m-%d") } }
+    contacts = Contact.where(
+      "name ILIKE :q OR phone ILIKE :q OR city ILIKE :q OR neighborhood ILIKE :q",
+      q: "%#{query}%"
+    ).order(:name).map { |c| serialize_contact(c) }
+
     MCP::Tool::Response.new([{ type: "text", text: contacts.to_json }])
   end
 end

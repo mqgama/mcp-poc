@@ -65,6 +65,8 @@ class ContactsController < ApplicationController
 
     # Only allow a list of trusted parameters through.
     def contact_params
-      params.expect(contact: [ :name, :phone, :birthday ])
+      params.expect(contact: [ :name, :phone, :birthday,
+                                :zipcode, :street, :street_number, :complement,
+                                :neighborhood, :city, :state ])
     end
 end
