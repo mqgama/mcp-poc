@@ -87,6 +87,8 @@ class ChatAgent
   private
 
   def agent_loop(messages)
+    last_cep_data = {}
+
     MAX_ITERATIONS.times do |i|
       response = @client.chat(messages: messages, tools: tool_definitions)
       msg      = response["message"]
@@ -101,9 +103,24 @@ class ChatAgent
       # When lookup_cep is batched with a write tool (create/update), always
       # run lookup_cep first so the address data is available for the write.
       first_call = select_next_tool(msg["tool_calls"])
+
+      # Small models often omit address fields even after a successful lookup_cep.
+      # Inject the cached CEP result so the write always carries the full address.
+      if WRITE_TOOLS.include?(first_call.dig("function", "name"))
+        first_call = inject_cep_data(first_call, last_cep_data)
+      end
+
       Rails.logger.info "[ChatAgent] tool=#{first_call.dig('function', 'name')} args=#{first_call.dig('function', 'arguments').inspect}"
       messages << msg.merge("tool_calls" => [ first_call ])
-      messages << execute_tool_call(first_call)
+
+      tool_result = execute_tool_call(first_call)
+
+      if first_call.dig("function", "name") == "lookup_cep"
+        parsed = JSON.parse(tool_result[:content]) rescue {}
+        last_cep_data = parsed.transform_keys(&:to_sym) if parsed.is_a?(Hash) && !parsed["error"]
+      end
+
+      messages << tool_result
     end
 
     "Could not complete the request after #{MAX_ITERATIONS} iterations."
@@ -120,6 +137,20 @@ class ChatAgent
     else
       tool_calls.first
     end
+  end
+
+  # Fills in address fields the model omitted using the last lookup_cep result.
+  # Uses ||= so it never overrides values the model explicitly provided
+  # (resolve_address will still correct hallucinations via a fresh ViaCEP call).
+  def inject_cep_data(tool_call, cep_data)
+    return tool_call if cep_data.empty?
+
+    raw_args = tool_call.dig("function", "arguments") || {}
+    args = (raw_args.is_a?(String) ? JSON.parse(raw_args) : raw_args).transform_keys(&:to_s)
+
+    cep_data.each { |k, v| args[k.to_s] ||= v if v.present? }
+
+    tool_call.merge("function" => tool_call["function"].merge("arguments" => args))
   end
 
   def execute_tool_call(tool_call)

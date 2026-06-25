@@ -10,16 +10,18 @@ class BaseContactTool < MCP::Tool
   }.freeze
 
   # Called by create_contact and update_contact.
-  # If zipcode is present but city is missing, fetches the full address from ViaCEP.
-  # This is the safety net for when the model skips the lookup_cep step.
+  # Whenever a zipcode is present, ViaCEP is authoritative for street/neighborhood/city/state.
+  # This prevents the model from persisting hallucinated address fields.
   def self.resolve_address(address)
     zipcode = address[:zipcode].to_s.gsub(/\D/, "")
-    return address if zipcode.blank? || address[:city].present?
+    return address if zipcode.blank?
 
     result = ViaCepClient.new.lookup(zipcode)
     return address if result[:error]
 
-    result.merge(address.reject { |_, v| v.blank? })
+    # Keep only user-supplied fields that ViaCEP does not provide
+    user_overrides = address.slice(:street_number, :complement).reject { |_, v| v.blank? }
+    result.merge(user_overrides)
   end
 
   def self.serialize_contact(contact)

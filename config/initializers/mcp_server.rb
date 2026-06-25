@@ -5,5 +5,5 @@ Rails.application.config.after_initialize do
     tools:   ContactToolsRegistry::ALL
   )
   Rails.application.config.mcp_transport =
-    MCP::Server::Transports::StreamableHTTPTransport.new(server, stateless: true, enable_json_response: true)
+    MCP::Server::Transports::StreamableHTTPTransport.new(server, enable_json_response: true, session_idle_timeout: 3600)
 end
