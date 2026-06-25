@@ -9,6 +9,7 @@
 
 # Environment files
 /.env*
+!/.env.example
 
 # Runtime — logs, temp files and uploaded storage
 /log/
