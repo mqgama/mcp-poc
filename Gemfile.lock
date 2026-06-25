@@ -163,7 +163,7 @@ GEM
       net-pop
       net-smtp
     marcel (1.2.1)
-    mcp (0.20.0)
+    mcp (0.21.0)
       json_schemer (>= 2.4)
     mini_mime (1.1.5)
     minitest (6.0.6)
@@ -406,7 +406,7 @@ DEPENDENCIES
   dotenv-rails
   jbuilder
   kamal
-  mcp (~> 0.18)
+  mcp (~> 0.21)
   omniauth-github (~> 2.0)
   omniauth-rails_csrf_protection (~> 1.0)
   pg (~> 1.1)
