@@ -9,6 +9,10 @@ class BaseContactTool < MCP::Tool
     state:         { type: "string", description: "2-letter state code. Copy from lookup_cep result." }
   }.freeze
 
+  def self.contacts_scope
+    Current.user.contacts
+  end
+
   # Called by create_contact and update_contact.
   # Whenever a zipcode is present, ViaCEP is authoritative for street/neighborhood/city/state.
   # This prevents the model from persisting hallucinated address fields.

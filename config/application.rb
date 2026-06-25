@@ -28,6 +28,7 @@ module McpPoc
     # Common ones are `templates`, `generators`, or `middleware`, for example.
     config.autoload_lib(ignore: %w[assets tasks])
     config.autoload_paths << Rails.root.join("app/mcp/tools")
+    config.autoload_paths << Rails.root.join("app/middleware")
 
     # Configuration for the application, engines, and railties goes here.
     #

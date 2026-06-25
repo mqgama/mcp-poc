@@ -10,7 +10,7 @@ class EnrichContactAddressTool < BaseContactTool
   )
 
   def self.call(id:, server_context: nil)
-    contact = Contact.find_by(id: id)
+    contact = contacts_scope.find_by(id: id)
     return error_response("Contact not found") unless contact
     return error_response("Contact has no registered CEP") if contact.zipcode.blank?
 

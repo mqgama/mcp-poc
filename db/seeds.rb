@@ -1,6 +1,17 @@
 Contact.destroy_all
+User.destroy_all
 
-Contact.create!([
+dev_user = User.create!(
+  name:    "Dev User",
+  email:   "dev@agenda-mcp.local",
+  api_key: "dev-api-key-insecure"
+)
+
+puts "Usuário de dev criado:"
+puts "  email:   #{dev_user.email}"
+puts "  api_key: #{dev_user.api_key}"
+
+dev_user.contacts.create!([
   {
     name: "Ana Lima", phone: "(11) 98765-4321", birthday: "1985-03-22",
     zipcode: "01310-100", street: "Avenida Paulista", street_number: "1578",
@@ -26,4 +37,4 @@ Contact.create!([
   }
 ])
 
-puts "Criados #{Contact.count} contatos."
+puts "Criados #{Contact.count} contatos para #{dev_user.email}."

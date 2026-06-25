@@ -10,7 +10,7 @@ class SearchContactsTool < BaseContactTool
   )
 
   def self.call(query:, server_context: nil)
-    contacts = Contact.where(
+    contacts = contacts_scope.where(
       "name ILIKE :q OR phone ILIKE :q OR city ILIKE :q OR neighborhood ILIKE :q",
       q: "%#{query}%"
     ).order(:name).map { |c| serialize_contact(c) }

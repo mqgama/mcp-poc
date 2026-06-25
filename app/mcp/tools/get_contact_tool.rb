@@ -10,7 +10,7 @@ class GetContactTool < BaseContactTool
   )
 
   def self.call(id:, server_context: nil)
-    contact = Contact.find_by(id: id)
+    contact = contacts_scope.find_by(id: id)
     if contact
       MCP::Tool::Response.new([{ type: "text", text: serialize_contact(contact).to_json }])
     else

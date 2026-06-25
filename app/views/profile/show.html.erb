@@ -1,0 +1,33 @@
+<h1>Bem-vindo, <%= current_web_user.name %></h1>
+<p><%= current_web_user.email %></p>
+
+<hr class="divider">
+
+<h2>Sua API Key</h2>
+<div class="key-box">
+  <span id="api-key"><%= current_web_user.api_key %></span>
+  <button class="btn btn-ghost" onclick="navigator.clipboard.writeText(document.getElementById('api-key').textContent).then(() => this.textContent = 'Copiado!')">Copiar</button>
+</div>
+
+<h2>Configuração — Claude Desktop</h2>
+<pre><%= <<~JSON
+  {
+    "mcpServers": {
+      "agenda-mcp": {
+        "command": "npx",
+        "args": [
+          "mcp-remote",
+          "https://SEU-DOMINIO/mcp",
+          "--header",
+          "Authorization: Bearer #{current_web_user.api_key}"
+        ]
+      }
+    }
+  }
+JSON
+%></pre>
+
+<div class="actions">
+  <%= button_to "Gerar nova API Key", regenerate_key_profile_path, method: :post, class: "btn btn-danger", data: { confirm: "Isso invalidará sua key atual. Continuar?" } %>
+  <%= button_to "Sair", signout_path, method: :delete, class: "btn btn-ghost" %>
+</div>

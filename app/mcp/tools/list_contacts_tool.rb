@@ -3,7 +3,7 @@ class ListContactsTool < BaseContactTool
   description "List all contacts in the address book, including address details when available."
 
   def self.call(server_context: nil)
-    contacts = Contact.order(:name).map { |c| serialize_contact(c) }
+    contacts = contacts_scope.order(:name).map { |c| serialize_contact(c) }
     MCP::Tool::Response.new([{ type: "text", text: contacts.to_json }])
   end
 end

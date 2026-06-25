@@ -13,7 +13,7 @@ class CreateContactTool < BaseContactTool
 
   def self.call(name:, phone:, birthday: nil, server_context: nil, **address)
     address = resolve_address(address)
-    contact = Contact.new(name: name, phone: phone, birthday: birthday, **address)
+    contact = contacts_scope.new(name: name, phone: phone, birthday: birthday, **address)
     if contact.save
       MCP::Tool::Response.new([{ type: "text", text: "Contact created: #{serialize_contact(contact).to_json}" }])
     else

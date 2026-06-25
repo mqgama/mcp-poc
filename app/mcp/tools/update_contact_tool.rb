@@ -13,7 +13,7 @@ class UpdateContactTool < BaseContactTool
   )
 
   def self.call(id:, name: nil, phone: nil, birthday: nil, server_context: nil, **address)
-    contact = Contact.find_by(id: id)
+    contact = contacts_scope.find_by(id: id)
     return MCP::Tool::Response.new([{ type: "text", text: { error: "Contact not found" }.to_json }], error: true) unless contact
 
     address = resolve_address(address)
