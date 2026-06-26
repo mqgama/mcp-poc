@@ -6,15 +6,15 @@ class GetContactTool < BaseContactTool
     properties: {
       id: { type: "integer", description: "The contact ID" }
     },
-    required: ["id"]
+    required: [ "id" ]
   )
 
   def self.call(id:, server_context: nil)
     contact = contacts_scope.find_by(id: id)
     if contact
-      MCP::Tool::Response.new([{ type: "text", text: serialize_contact(contact).to_json }])
+      MCP::Tool::Response.new([ { type: "text", text: serialize_contact(contact).to_json } ])
     else
-      MCP::Tool::Response.new([{ type: "text", text: { error: "Contact not found" }.to_json }], error: true)
+      MCP::Tool::Response.new([ { type: "text", text: { error: "Contact not found" }.to_json } ], error: true)
     end
   end
 end

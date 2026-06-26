@@ -6,7 +6,7 @@ class EnrichContactAddressTool < BaseContactTool
     properties: {
       id: { type: "integer", description: "The contact ID whose registered CEP will be used for the address lookup" }
     },
-    required: ["id"]
+    required: [ "id" ]
   )
 
   def self.call(id:, server_context: nil)
@@ -18,13 +18,13 @@ class EnrichContactAddressTool < BaseContactTool
     return error_response(result[:error]) if result[:error]
 
     if contact.update(result)
-      MCP::Tool::Response.new([{ type: "text", text: "Address updated from CEP #{contact.zipcode}: #{serialize_contact(contact).to_json}" }])
+      MCP::Tool::Response.new([ { type: "text", text: "Address updated from CEP #{contact.zipcode}: #{serialize_contact(contact).to_json}" } ])
     else
       error_response(contact.errors.full_messages.join(", "))
     end
   end
 
   def self.error_response(message)
-    MCP::Tool::Response.new([{ type: "text", text: { error: message }.to_json }], error: true)
+    MCP::Tool::Response.new([ { type: "text", text: { error: message }.to_json } ], error: true)
   end
 end

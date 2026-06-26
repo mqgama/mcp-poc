@@ -6,7 +6,7 @@ class DeleteContactTool < BaseContactTool
     properties: {
       id: { type: "integer", description: "The contact ID to delete" }
     },
-    required: ["id"]
+    required: [ "id" ]
   )
 
   def self.call(id:, server_context: nil)
@@ -14,9 +14,9 @@ class DeleteContactTool < BaseContactTool
     if contact
       name = contact.name
       contact.destroy
-      MCP::Tool::Response.new([{ type: "text", text: "Contact '#{name}' (ID #{id}) deleted successfully." }])
+      MCP::Tool::Response.new([ { type: "text", text: "Contact '#{name}' (ID #{id}) deleted successfully." } ])
     else
-      MCP::Tool::Response.new([{ type: "text", text: { error: "Contact not found" }.to_json }], error: true)
+      MCP::Tool::Response.new([ { type: "text", text: { error: "Contact not found" }.to_json } ], error: true)
     end
   end
 end

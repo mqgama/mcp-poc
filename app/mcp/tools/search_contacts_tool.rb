@@ -6,7 +6,7 @@ class SearchContactsTool < BaseContactTool
     properties: {
       query: { type: "string", description: "Search term to match against name, phone, city or neighborhood" }
     },
-    required: ["query"]
+    required: [ "query" ]
   )
 
   def self.call(query:, server_context: nil)
@@ -15,6 +15,6 @@ class SearchContactsTool < BaseContactTool
       q: "%#{query}%"
     ).order(:name).map { |c| serialize_contact(c) }
 
-    MCP::Tool::Response.new([{ type: "text", text: contacts.to_json }])
+    MCP::Tool::Response.new([ { type: "text", text: contacts.to_json } ])
   end
 end

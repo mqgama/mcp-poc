@@ -9,19 +9,19 @@ class UpdateContactTool < BaseContactTool
       phone:    { type: "string",  description: "New phone number (optional)" },
       birthday: { type: "string",  description: "New birthday in YYYY-MM-DD format (optional)" }
     }.merge(ADDRESS_PROPERTIES),
-    required: ["id"]
+    required: [ "id" ]
   )
 
   def self.call(id:, name: nil, phone: nil, birthday: nil, server_context: nil, **address)
     contact = contacts_scope.find_by(id: id)
-    return MCP::Tool::Response.new([{ type: "text", text: { error: "Contact not found" }.to_json }], error: true) unless contact
+    return MCP::Tool::Response.new([ { type: "text", text: { error: "Contact not found" }.to_json } ], error: true) unless contact
 
     address = resolve_address(address)
     attrs = { name: name, phone: phone, birthday: birthday }.merge(address).compact
     if contact.update(attrs)
-      MCP::Tool::Response.new([{ type: "text", text: "Contact updated: #{serialize_contact(contact).to_json}" }])
+      MCP::Tool::Response.new([ { type: "text", text: "Contact updated: #{serialize_contact(contact).to_json}" } ])
     else
-      MCP::Tool::Response.new([{ type: "text", text: { error: contact.errors.full_messages.join(", ") }.to_json }], error: true)
+      MCP::Tool::Response.new([ { type: "text", text: { error: contact.errors.full_messages.join(", ") }.to_json } ], error: true)
     end
   end
 end

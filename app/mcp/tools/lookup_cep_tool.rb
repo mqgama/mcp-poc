@@ -6,11 +6,11 @@ class LookupCepTool < BaseContactTool
     properties: {
       cep: { type: "string", description: "Brazilian CEP, e.g. '01001-000' or '01001000'" }
     },
-    required: ["cep"]
+    required: [ "cep" ]
   )
 
   def self.call(cep:, server_context: nil)
     result = ViaCepClient.new.lookup(cep)
-    MCP::Tool::Response.new([{ type: "text", text: result.to_json }])
+    MCP::Tool::Response.new([ { type: "text", text: result.to_json } ])
   end
 end
