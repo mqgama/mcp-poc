@@ -4,6 +4,6 @@ class ListContactsTool < BaseContactTool
 
   def self.call(server_context: nil)
     contacts = contacts_scope.order(:name).map { |c| serialize_contact(c) }
-    MCP::Tool::Response.new([{ type: "text", text: contacts.to_json }])
+    MCP::Tool::Response.new([ { type: "text", text: contacts.to_json } ])
   end
 end

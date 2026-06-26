@@ -8,16 +8,16 @@ class CreateContactTool < BaseContactTool
       phone:    { type: "string", description: "Phone number (any format)" },
       birthday: { type: "string", description: "Birthday in YYYY-MM-DD format (optional)" }
     }.merge(ADDRESS_PROPERTIES),
-    required: ["name", "phone"]
+    required: [ "name", "phone" ]
   )
 
   def self.call(name:, phone:, birthday: nil, server_context: nil, **address)
     address = resolve_address(address)
     contact = contacts_scope.new(name: name, phone: phone, birthday: birthday, **address)
     if contact.save
-      MCP::Tool::Response.new([{ type: "text", text: "Contact created: #{serialize_contact(contact).to_json}" }])
+      MCP::Tool::Response.new([ { type: "text", text: "Contact created: #{serialize_contact(contact).to_json}" } ])
     else
-      MCP::Tool::Response.new([{ type: "text", text: { error: contact.errors.full_messages.join(", ") }.to_json }], error: true)
+      MCP::Tool::Response.new([ { type: "text", text: { error: contact.errors.full_messages.join(", ") }.to_json } ], error: true)
     end
   end
 end
