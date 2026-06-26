@@ -1,3 +1,8 @@
+unless Rails.env.development?
+  puts "Seeds de desenvolvimento ignorados em #{Rails.env}."
+  return
+end
+
 Contact.destroy_all
 User.destroy_all
 

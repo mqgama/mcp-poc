@@ -2,6 +2,7 @@ class ProfileController < ApplicationController
   before_action :require_web_auth
 
   def show
+    @mcp_url = "#{request.base_url}/mcp"
   end
 
   def regenerate_key

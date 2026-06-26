@@ -1,33 +1,128 @@
+<style>
+  .os-tabs { display: flex; gap: .375rem; margin-bottom: .875rem; }
+  .tab-btn { padding: .375rem .875rem; border-radius: 6px; font-size: .8rem; font-weight: 500; cursor: pointer; border: 1px solid #d1d5db; background: #f9fafb; color: #555; transition: all .15s; }
+  .tab-btn.active { background: #1e1e1e; color: #d4d4d4; border-color: #1e1e1e; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+  .file-path { font-family: monospace; font-size: .78rem; color: #888; background: #f3f4f6; border: 1px solid #e5e7eb; border-radius: 6px; padding: .4rem .75rem; margin-bottom: .625rem; word-break: break-all; }
+  .pre-wrap { position: relative; }
+  .copy-pre { position: absolute; top: .5rem; right: .5rem; padding: .25rem .625rem; font-size: .72rem; border-radius: 5px; background: #3a3a3a; color: #ccc; border: 1px solid #555; cursor: pointer; transition: background .15s; }
+  .copy-pre:hover { background: #555; }
+  .note { font-size: .8rem; color: #b45309; background: #fef3c7; border: 1px solid #fcd34d; border-radius: 6px; padding: .5rem .75rem; margin-bottom: .625rem; line-height: 1.5; }
+  code { font-family: monospace; font-size: .85em; background: #f3f4f6; padding: 1px 5px; border-radius: 4px; color: #d97706; }
+  .section-desc { font-size: .85rem; color: #666; margin-bottom: .875rem; }
+</style>
+
 <h1>Bem-vindo, <%= current_web_user.name %></h1>
 <p><%= current_web_user.email %></p>
 
 <hr class="divider">
 
-<h2>Sua API Key</h2>
+<h2>API Key</h2>
 <div class="key-box">
   <span id="api-key"><%= current_web_user.api_key %></span>
-  <button class="btn btn-ghost" onclick="navigator.clipboard.writeText(document.getElementById('api-key').textContent).then(() => this.textContent = 'Copiado!')">Copiar</button>
+  <button class="btn btn-ghost"
+          onclick="navigator.clipboard.writeText(document.getElementById('api-key').textContent).then(() => { this.textContent = 'Copiado!'; setTimeout(() => this.textContent = 'Copiar', 1500) })">Copiar</button>
 </div>
 
-<h2>Configuração — Claude Desktop</h2>
-<pre><%= <<~JSON
-  {
-    "mcpServers": {
-      "agenda-mcp": {
-        "command": "npx",
-        "args": [
-          "mcp-remote",
-          "https://SEU-DOMINIO/mcp",
-          "--header",
-          "Authorization: Bearer #{current_web_user.api_key}"
-        ]
-      }
-    }
-  }
-JSON
-%></pre>
+<hr class="divider">
+
+<h2>Clientes Desktop</h2>
+<p class="section-desc">Clientes desktop usam transporte <strong>stdio</strong> — precisam do <code>mcp-remote</code> como bridge para conectar ao servidor HTTP. Consulte a documentação do seu cliente para localizar o arquivo de configuração.</p>
+
+<div class="os-tabs">
+  <button class="tab-btn active" onclick="showTab('mac', this)">macOS</button>
+  <button class="tab-btn"        onclick="showTab('linux', this)">Linux</button>
+  <button class="tab-btn"        onclick="showTab('windows', this)">Windows</button>
+</div>
+
+<% base_args = [ "mcp-remote", @mcp_url, "--header", "Authorization: Bearer #{current_web_user.api_key}" ] %>
+
+<% mac_json = JSON.pretty_generate({
+  mcpServers: { "agenda-mcp": { command: "npx", args: base_args } }
+}) %>
+
+<% linux_json = JSON.pretty_generate({
+  mcpServers: { "agenda-mcp": {
+    command: "npx",
+    args: base_args,
+    env: { PATH: "/home/SEU-USUARIO/.nvm/versions/node/v20.x.x/bin:/usr/local/bin:/usr/bin:/bin" }
+  } }
+}) %>
+
+<div id="tab-mac" class="tab-panel active">
+  <div class="file-path">Exemplo: ~/Library/Application Support/&lt;cliente&gt;/config.json</div>
+  <div class="pre-wrap">
+    <button class="copy-pre" onclick="copyPre('mac', this)">Copiar</button>
+    <pre id="pre-mac"><%= mac_json %></pre>
+  </div>
+</div>
+
+<div id="tab-linux" class="tab-panel">
+  <div class="file-path">Exemplo: ~/.config/&lt;cliente&gt;/config.json</div>
+  <p class="note">No Linux, muitos clientes desktop não herdam o PATH completo do shell. Ajuste o caminho do Node.js conforme sua instalação (<code>which npx</code>).</p>
+  <div class="pre-wrap">
+    <button class="copy-pre" onclick="copyPre('linux', this)">Copiar</button>
+    <pre id="pre-linux"><%= linux_json %></pre>
+  </div>
+</div>
+
+<div id="tab-windows" class="tab-panel">
+  <div class="file-path">Exemplo: %APPDATA%\&lt;cliente&gt;\config.json</div>
+  <div class="pre-wrap">
+    <button class="copy-pre" onclick="copyPre('windows', this)">Copiar</button>
+    <pre id="pre-windows"><%= mac_json %></pre>
+  </div>
+</div>
+
+<hr class="divider">
+
+<h2>Clientes Web / HTTP</h2>
+<p class="section-desc">Clientes web conectam diretamente ao endpoint HTTP — sem bridge. O protocolo MCP exige um <code>initialize</code> primeiro para criar a sessão; o header <code>Mcp-Session-Id</code> retornado deve ser enviado nas chamadas seguintes.</p>
+
+<div class="key-box">
+  <span id="mcp-url"><%= @mcp_url %></span>
+  <button class="btn btn-ghost"
+          onclick="navigator.clipboard.writeText(document.getElementById('mcp-url').textContent).then(() => { this.textContent = 'Copiado!'; setTimeout(() => this.textContent = 'Copiar', 1500) })">Copiar</button>
+</div>
+
+<% curl_example = <<~BASH
+  # 1. Inicializar sessão — retorna Mcp-Session-Id no header
+  SESSION=$(curl -si -X POST #{@mcp_url} \\
+    -H "Content-Type: application/json" \\
+    -H "Authorization: Bearer #{current_web_user.api_key}" \\
+    -d '{"jsonrpc":"2.0","method":"initialize","id":1,"params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"test","version":"1.0"}}}' \\
+    | grep -i mcp-session-id | awk '{print $2}' | tr -d '\\r')
+
+  # 2. Chamar uma tool (ex: listar tools disponíveis)
+  curl -X POST #{@mcp_url} \\
+    -H "Content-Type: application/json" \\
+    -H "Authorization: Bearer #{current_web_user.api_key}" \\
+    -H "Mcp-Session-Id: $SESSION" \\
+    -d '{"jsonrpc":"2.0","method":"tools/list","id":2}'
+BASH
+%>
+
+<div class="pre-wrap">
+  <button class="copy-pre" onclick="copyPre('curl', this)">Copiar</button>
+  <pre id="pre-curl"><%= curl_example %></pre>
+</div>
 
 <div class="actions">
-  <%= button_to "Gerar nova API Key", regenerate_key_profile_path, method: :post, class: "btn btn-danger", data: { confirm: "Isso invalidará sua key atual. Continuar?" } %>
+  <%= button_to "Gerar nova API Key", regenerate_key_profile_path, method: :post, class: "btn btn-danger",
+        data: { confirm: "Isso invalidará sua key atual. Continuar?" } %>
   <%= button_to "Sair", signout_path, method: :delete, class: "btn btn-ghost" %>
 </div>
+
+<script>
+  function showTab(name, btn) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    btn.classList.add('active');
+  }
+  function copyPre(name, btn) {
+    navigator.clipboard.writeText(document.getElementById('pre-' + name).textContent)
+      .then(() => { btn.textContent = 'Copiado!'; setTimeout(() => btn.textContent = 'Copiar', 1500); });
+  }
+</script>
