@@ -1,10 +1,10 @@
 #!/bin/bash -e
 
-# Enable jemalloc for reduced memory usage and latency.
-if [ -z "${LD_PRELOAD+x}" ]; then
-    LD_PRELOAD=$(find /usr/lib -name libjemalloc.so.2 -print -quit)
-    export LD_PRELOAD
-fi
+# Thruster listens on HTTP_PORT. Railway exposes PORT; copy to HTTP_PORT and
+# unset PORT so Puma doesn't try to bind to the same port as Thruster.
+_paas_port="${PORT:-}"
+export HTTP_PORT="${HTTP_PORT:-${_paas_port:-80}}"
+[ -n "${_paas_port}" ] && unset PORT
 
 # If running the rails server then create or migrate existing database
 if [ "${@: -2:1}" == "./bin/rails" ] && [ "${@: -1:1}" == "server" ]; then
