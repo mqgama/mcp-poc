@@ -12,7 +12,7 @@ gem "puma", ">= 5.0"
 gem "jbuilder"
 
 # Model Context Protocol server
-gem "mcp", "~> 0.18"
+gem "mcp", "~> 0.22"
 
 # GitHub OAuth
 gem "omniauth-github", "~> 2.0"
